@@ -91,7 +91,7 @@
     <div class="container mx-auto px-4 py-8">
         <!-- Header -->
         <div class="text-center mb-8">
-            <h1 class="text-5xl font-bold text-white mb-4">📸 Web Photobooth</h1>
+            <h1 class="text-5xl font-bold text-white mb-4">📸 Photobooth</h1>
             <button id="adminToggle" class="bg-gray-800 text-white px-4 py-2 rounded-lg">Admin Panel</button>
         </div>
 
@@ -358,10 +358,10 @@
                     const previewQuarterHeight = 267 / 4; // ~67px
                     
                     const positions = [
-                        { position: 'absolute', left: '45px', bottom: '15px', width: `${previewQuarterWidth * 1.28}px`, height: `${previewQuarterHeight * 1.42}px` }, // Picture 1: 1.8x quarter frame
-                        { position: 'absolute', right: '41px', top: '21.7px', width: `${previewQuarterWidth * 1.28}px`, height: `${previewQuarterHeight * 1.42}px` }, // Picture 2: 1.4x width, 1.5x height
-                        { position: 'absolute', right: '41px', bottom: '15px', width: `${previewQuarterWidth * 1.28}px`, height: `${previewQuarterHeight * 1.42}px` } // Picture 3: 1.4x width, 1.5x height
-                    ];
+                        { position: 'absolute', left: '19.5px', bottom: '9px', width: `${previewQuarterWidth + 63}px`, height: `${previewQuarterHeight + 43}px` }, // Picture 1: 1.8x quarter frame
+                        { position: 'absolute', right: '21.5px', top: '9px', width: `${previewQuarterWidth + 63}px`, height: `${previewQuarterHeight + 43}px` }, // Picture 2: 1.4x width, 1.5x height
+                        { position: 'absolute', right: '21.5px', bottom: '9px', width: `${previewQuarterWidth + 63}px`, height: `${previewQuarterHeight + 43}px` } // Picture 3: 1.4x width, 1.5x height
+                ]
                     
                     for (let i = 0; i < 3; i++) {
                         const slot = document.createElement('div');
@@ -454,7 +454,7 @@
                     this.currentPhotoIndex = i;
                     
                     // Countdown (5 seconds for first, 3 seconds for others)
-                    const countdownTime = i === 0 ? 5 : 3;
+                    const countdownTime = i === 0 ? 5 : 5;
                     await this.showCountdown(countdownTime);
                     
                     if (!this.isCapturing) break;
@@ -578,13 +578,13 @@
                         // Photo positions for 6x4 layout - ADJUST THESE VALUES TO CHANGE OUTPUT POSITIONS
                         const positions = [
                             // Picture 1 (lower left): Change x=25 (left distance), y calculation (bottom distance), width/height multipliers
-                            { x: 71.5, y: canvas.height - (quarterFrameHeight * 1.60) - 14, width: quarterFrameWidth * 1.32, height: quarterFrameHeight * 1.45 },
+                            { x: 31, y: 212 , width: quarterFrameWidth + 104, height: quarterFrameHeight + 69 },
                             
                             // Picture 2 (upper right): Change x calculation (right distance), y=15 (top distance), width/height multipliers  
-                            { x: canvas.width - (quarterFrameWidth * 1.70) - 8, y: 39, width: quarterFrameWidth * 1.32, height: quarterFrameHeight * 1.45 },
+                            { x: 312 , y: 19, width: quarterFrameWidth + 104, height: quarterFrameHeight + 69 },
                             
                             // Picture 3 (lower right): Change x calculation (right distance), y calculation (bottom distance), width/height multipliers
-                            { x: canvas.width - (quarterFrameWidth * 1.70) - 8, y: canvas.height - (quarterFrameHeight * 1.5) - 24, width: quarterFrameWidth * 1.32, height: quarterFrameHeight * 1.45 }
+                            { x: 312, y: 212, width: quarterFrameWidth + 104, height: quarterFrameHeight + 69 }
                         ];
                         
                         this.currentPhotos.forEach((photo, index) => {
@@ -809,6 +809,31 @@
                 });
             }
             
+            handlePageUnload(event) {
+                // Only trigger if there are photos in the gallery
+                if (this.allPhotos.length > 0) {
+                    // Automatically download all photos
+                    this.downloadAllPhotos();
+                    
+                    const message = `Downloading all ${this.allPhotos.length} photo(s) automatically! Please wait for downloads to complete before closing.`;
+                    event.preventDefault();
+                    event.returnValue = message; // For older browsers
+                    return message;
+                }
+            }
+            
+            downloadAllPhotos() {
+                // Download all photos with a small delay between each to avoid browser blocking
+                this.allPhotos.forEach((photo, index) => {
+                    setTimeout(() => {
+                        const link = document.createElement('a');
+                        link.download = `photobooth-${index + 1}-${Date.now()}.jpg`;
+                        link.href = photo;
+                        link.click();
+                    }, index * 200); // 200ms delay between downloads
+                });
+            }
+            
             delay(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
@@ -819,5 +844,6 @@
             new Photobooth();
         });
     </script>
-<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97afb5c850efbc3d',t:'MTc1NzE3OTk5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97b028513751bc3d',t:'MTc1NzE4NDY4NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
+
